@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>🐯 Word Hero 单词英雄</title>
+<style>
+  :root{
+    --pink:#ff6b9d; --pink-2:#ff8bb6;
+    --teal:#4ecdc4; --teal-2:#6ee0d7;
+    --yellow:#ffd93d; --orange:#ff9a3c;
+    --purple:#a78bfa; --green:#5dd39e;
+    --red:#ff5a5a; --brown:#8a5a2b;
+    --bg1:#a3d2ff; --bg2:#ffd6e7; --bg3:#d6f5e3;
+    --ink:#2b2d42; --ink-soft:#5c5f7d;
+    --shadow:0 6px 0 rgba(0,0,0,.12);
+    --shadow-deep:0 10px 0 rgba(0,0,0,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);overflow:hidden;user-select:none}
+  body{background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 60%,var(--bg3) 100%);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+
+  /* 背景云朵装饰 */
+  .bg-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .cloud{position:absolute;font-size:54px;opacity:.45;filter:drop-shadow(0 4px 0 rgba(255,255,255,.5))}
+  .c1{top:6%;left:6%;animation:float 14s ease-in-out infinite}
+  .c2{top:14%;right:8%;font-size:42px;animation:float 18s ease-in-out infinite reverse}
+  .c3{bottom:8%;left:10%;font-size:48px;animation:float 16s ease-in-out infinite}
+
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+  @keyframes wobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  @keyframes flash{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6) saturate(1.4)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+  /* ============ 页面层 ============ */
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:14px;z-index:1}
+  .hidden{display:none !important}
+
+  /* ============ 主菜单 ============ */
+  #home{justify-content:space-between;gap:14px}
+  .home-top{display:flex;justify-content:space-between;align-items:center}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:30px;text-shadow:0 3px 0 rgba(255,255,255,.7)}
+  .logo .em{font-size:42px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}
+  .stars-card{background:#fff;border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow);font-weight:900;color:#d97706;font-size:18px}
+  .pick-quote{text-align:center;color:var(--ink-soft);font-size:13px;font-weight:700;letter-spacing:.5px}
+
+  /* 大游戏 = Word Hero 主推（双行） */
+  .hero-card{
+    border-radius:22px;padding:14px;cursor:pointer;
+    background:linear-gradient(135deg,#ff6b9d,#a78bfa);
+    color:#fff;box-shadow:var(--shadow-deep);
+    display:flex;align-items:center;gap:14px;
+  }
+  .hero-card .hero-em{font-size:64px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18));animation:wobble 2s ease-in-out infinite}
+  .hero-card .hero-text{flex:1}
+  .hero-card .h-cn{font-size:24px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .hero-card .h-en{font-size:13px;font-weight:800;letter-spacing:.5px;opacity:.92}
+  .hero-card .h-sub{font-size:12px;opacity:.85;margin-top:4px;font-weight:600}
+  .hero-card .badge{background:rgba(255,255,255,.85);color:#a85800;font-weight:900;font-size:11px;padding:4px 10px;border-radius:10px;align-self:flex-start;margin-bottom:4px;display:inline-block}
+  .play-btn{
+    background:#ffd93d;color:#7a4d00;border:none;border-radius:14px;padding:10px 16px;
+    font-weight:900;font-size:15px;box-shadow:var(--shadow);cursor:pointer;
+  }
+
+  /* 副游戏 = 4 个练习模式 */
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0;align-content:start;padding:6px 0}
+  .mode{position:relative;border-radius:18px;padding:14px 10px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:var(--shadow-deep);min-height:110px;color:#fff}
+  .mode:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .mode .icon{font-size:46px;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+  .mode .cn{font-weight:900;font-size:17px;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .mode .en{font-weight:800;font-size:11px;opacity:.92;letter-spacing:.5px}
+  .m1{background:linear-gradient(160deg,#6ee0d7,#0bb4a8)}
+  .m2{background:linear-gradient(160deg,#ffd93d,#ff9a3c)}
+  .m3{background:linear-gradient(160deg,#5dd39e,#2ea969)}
+  .m4{background:linear-gradient(160deg,#a78bfa,#7c4ddb)}
+  .sec-title{font-weight:900;color:var(--ink-soft);font-size:13px;letter-spacing:.5px;padding:0 4px}
+
+  .home-footer{display:flex;justify-content:space-around;align-items:center;padding:6px 4px;color:var(--ink-soft);font-weight:700;font-size:12px}
+  .home-footer .row{display:flex;align-items:center;gap:6px}
+
+  /* ============ 通用：游戏屏 ============ */
+  .game-screen{justify-content:flex-start;gap:10px;padding:10px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:var(--shadow)}
+  .btn{border:none;outline:none;border-radius:12px;padding:8px 14px;font-weight:900;font-size:14px;background:var(--pink);color:#fff;box-shadow:var(--shadow);cursor:pointer}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .btn.teal{background:var(--teal)}
+  .btn.yellow{background:var(--yellow);color:#ad6d00}
+  .btn.purple{background:var(--purple)}
+  .btn.orange{background:var(--orange)}
+  .score-pill{padding:6px 10px;border-radius:12px;background:linear-gradient(135deg,#fff7c2,#ffd93d);color:#ad6d00;font-weight:900;font-size:14px;box-shadow:var(--shadow)}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:10px;font-weight:800;color:var(--ink-soft);font-size:12px}
+  .progress-wrap{flex:1;height:12px;background:rgba(255,255,255,.7);border-radius:8px;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.08)}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:8px;transition:width .3s ease;width:0%}
+  .play-area{flex:1;min-height:0;background:rgba(255,255,255,.65);border-radius:20px;padding:14px;box-shadow:var(--shadow-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;position:relative}
+
+  /* ============ Word Hero 战场 ============ */
+  .hero-arena{
+    position:relative;width:100%;height:100%;background:linear-gradient(180deg,#cdf 0%,#cdeaff 60%,#e0f7d2 100%);
+    border-radius:18px;overflow:hidden;
+    background-image:
+      linear-gradient(rgba(120,160,200,.18) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(120,160,200,.18) 1px,transparent 1px);
+    background-size:32px 32px;
+    box-shadow:inset 0 -8px 0 rgba(0,0,0,.08);
+  }
+  .hero-hud{
+    position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;
+    background:rgba(20,20,40,.75);color:#fff;padding:8px 12px;border-radius:14px;font-weight:800;font-size:13px;
+    backdrop-filter:blur(6px);
+  }
+  .hp-bar{flex:1;height:14px;background:rgba(255,255,255,.2);border-radius:8px;overflow:hidden;position:relative}
+  .hp-fill{height:100%;background:linear-gradient(90deg,#ff5a5a,#ff8e8e);border-radius:8px;transition:width .25s ease}
+  .hp-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+  .combo-pill{background:linear-gradient(135deg,#ffd93d,#ff9a3c);color:#7a4d00;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:900;white-space:nowrap}
+
+  /* 玩家 */
+  .player{
+    position:absolute;width:50px;height:50px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#fff,#ffd6a8 50%,#ffb866 100%);
+    box-shadow:0 4px 0 rgba(0,0,0,.18),inset 0 -4px 0 rgba(0,0,0,.12);
+    display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;
+    transition:left .15s ease,top .15s ease;
+    z-index:3;
+  }
+  .player::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px dashed rgba(255,107,157,.5);animation:spin 8s linear infinite}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+  /* 怪物（英文单词） */
+  .monster{
+    position:absolute;width:78px;height:78px;border-radius:18px;
+    background:linear-gradient(160deg,#a78bfa,#7c4ddb);
+    color:#fff;font-weight:900;font-size:14px;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    box-shadow:0 5px 0 rgba(0,0,0,.18),inset 0 -4px 0 rgba(0,0,0,.18);
+    z-index:2;
+    transition:left .35s ease,top .35s ease,transform .3s ease;
+  }
+  .monster .m-em{font-size:22px;line-height:1;margin-bottom:1px}
+  .monster .m-en{font-size:13px;letter-spacing:.5px}
+  .monster.angry{background:linear-gradient(160deg,#ff5a5a,#cc1a1a);animation:shake .25s ease infinite}
+  .monster.locked{outline:4px solid #ffd93d;outline-offset:-2px;animation:pulse .4s ease infinite}
+  .monster.dying{animation:pop .4s ease forwards;opacity:0;pointer-events:none}
+
+  /* 弹药（中文卡片） */
+  .ammo-tray{
+    position:absolute;left:8px;right:8px;bottom:8px;
+    display:flex;gap:8px;background:rgba(20,20,40,.78);padding:10px;border-radius:16px;
+    backdrop-filter:blur(6px);
+    z-index:4;
+  }
+  .ammo{
+    flex:1;background:linear-gradient(160deg,#fff,#fff7e0);
+    color:var(--ink);font-weight:900;font-size:14px;
+    border-radius:12px;padding:8px 4px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    cursor:pointer;
+    box-shadow:0 3px 0 rgba(0,0,0,.12),inset 0 -3px 0 rgba(0,0,0,.06);
+    transition:transform .12s ease;
+    min-height:60px;
+  }
+  .ammo:active{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.12)}
+  .ammo.armed{background:linear-gradient(160deg,#ffd93d,#ff9a3c);color:#7a4d00;animation:pulse .8s ease infinite;box-shadow:0 0 0 4px rgba(255,217,61,.45),0 3px 0 rgba(0,0,0,.12)}
+  .ammo .a-cn{font-size:13px;font-weight:900}
+  .ammo .a-em{font-size:18px}
+
+  /* 飞行弹幕 */
+  .bullet{
+    position:absolute;width:42px;height:42px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#fff,#ffd93d 60%,#ff9a3c);
+    box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 14px rgba(255,217,61,.6);
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    z-index:5;
+    transition:left .35s linear,top .35s linear;
+    pointer-events:none;
+  }
+  .bullet.broken{background:radial-gradient(circle at 30% 30%,#fff,#ff8e8e 60%,#cc1a1a);box-shadow:0 4px 0 rgba(0,0,0,.18),0 0 14px rgba(255,90,90,.6)}
+
+  /* 浮动文字 */
+  .floater{position:absolute;font-weight:900;font-size:18px;pointer-events:none;z-index:6;text-shadow:0 2px 0 rgba(0,0,0,.3);animation:floatUp 1s ease forwards}
+  @keyframes floatUp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+  .floater.good{color:#5dd39e}
+  .floater.bad{color:#ff5a5a}
+
+  /* 受伤闪烁 */
+  .arena.hurt{animation:flash .25s ease}
+  /* 关卡提示横幅 */
+  .banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);background:rgba(255,255,255,.95);padding:18px 28px;border-radius:18px;box-shadow:var(--shadow-deep);font-weight:900;font-size:24px;text-align:center;z-index:10;animation:pop .45s ease both}
+  .banner .sub{font-size:13px;color:var(--ink-soft);font-weight:700;margin-top:4px}
+
+  /* 战利品 */
+  .loot{
+    position:absolute;width:38px;height:38px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15);
+    cursor:pointer;z-index:3;
+    animation:pulse 1.2s ease infinite;
+  }
+
+  /* ============ 翻牌 ============ */
+  .match-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:560px;perspective:900px}
+  .tile{position:relative;aspect-ratio:1/1;border-radius:14px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s ease}
+  .tile.flipped,.tile.matched{transform:rotateY(180deg)}
+  .tile .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:14px;font-weight:900;backface-visibility:hidden;box-shadow:var(--shadow);font-size:22px;text-align:center;padding:6px}
+  .tile .front{background:linear-gradient(135deg,var(--purple),#7c4ddb);color:#fff;font-size:36px}
+  .tile .back{background:#fff;color:var(--ink);transform:rotateY(180deg);font-size:18px}
+  .tile.matched .back{background:linear-gradient(135deg,#fff7c2,#ffd93d);color:#ad6d00;box-shadow:0 0 0 4px rgba(255,217,61,.5),var(--shadow)}
+  .tile.wrong{animation:shake .35s ease}
+
+  /* ============ 听音选词 ============ */
+  .quiz-prompt{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .quiz-em{font-size:80px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:480px}
+  .opt{background:#fff;border-radius:16px;padding:14px 10px;font-weight:900;font-size:20px;text-align:center;cursor:pointer;box-shadow:var(--shadow);color:var(--ink);border:3px solid transparent}
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .opt.right{background:linear-gradient(135deg,#b9fbc0,#5dd39e);border-color:#5dd39e;animation:pop .35s ease both}
+  .opt.wrong{background:linear-gradient(135deg,#ffd1d1,#ff7c7c);border-color:#ff7c7c;animation:shake .35s ease;opacity:.75}
+  .speaker{width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--purple),#7c4ddb);color:#fff;font-size:26px;box-shadow:var(--shadow)}
+  .speaker:active{transform:scale(.92)}
+
+  /* ============ 拼写 ============ */
+  .spell-area{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:#fff;padding:10px;border-radius:14px;box-shadow:var(--shadow)}
+  .slot{width:38px;height:46px;border-radius:8px;border:3px dashed #d3d6f5;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:var(--ink);background:#f6f7ff}
+  .slot.filled{border-style:solid;border-color:var(--teal);background:#fff;color:var(--ink)}
+  .kb{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:100%;max-width:420px;background:rgba(255,255,255,.5);padding:8px;border-radius:16px}
+  .key{background:#fff;border-radius:8px;padding:8px 0;text-align:center;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);color:var(--ink)}
+  .key:active{transform:translateY(2px)}
+  .key.wide{grid-column:span 2}
+
+  /* ============ 单词超市 ============ */
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:600px}
+
+  /* ============ 通用 ============ */
+  .prompt{font-size:22px;font-weight:900;text-align:center;color:var(--ink);margin:0}
+  .prompt .hint{font-size:13px;font-weight:700;color:var(--ink-soft);display:block;margin-top:4px}
+  .bigcard{background:#fff;border-radius:18px;padding:14px 18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+  .bigcard .em{font-size:54px;line-height:1}
+  .bigcard .cn{font-size:20px;font-weight:900}
+
+  /* 弹窗 */
+  .modal{position:fixed;inset:0;background:rgba(20,20,40,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+  .modal-card{background:#fff;border-radius:22px;padding:22px;width:100%;max-width:340px;box-shadow:0 18px 50px rgba(0,0,0,.25);text-align:center;animation:pop .4s ease both}
+  .modal-card h2{margin:0 0 6px;font-size:22px}
+  .modal-card p{margin:0 0 14px;color:var(--ink-soft);font-weight:600;font-size:13px;white-space:pre-line}
+  .modal-actions{display:flex;gap:10px;justify-content:center}
+  .modal-actions .btn{flex:1}
+
+  /* 微适配 */
+  @media (max-height:660px){
+    .hero-card{padding:10px}
+    .hero-card .hero-em{font-size:54px}
+    .hero-card .h-cn{font-size:20px}
+    .mode{min-height:96px}
+    .mode .icon{font-size:38px}
+  }
+  @media (min-width:760px){
+    .play-area{padding:22px}
+    .mode{padding:18px}
+    .hero-card{padding:18px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-deco">
+  <div class="cloud c1">☁️</div>
+  <div class="cloud c2">☁️</div>
+  <div class="cloud c3">☁️</div>
+</div>
+
+<!-- ====== 主菜单 ====== -->
+<section class="screen" id="home">
+  <div class="home-top">
+    <div class="logo"><span class="em">🐯</span><span>Word Hero</span></div>
+    <div class="stars-card">⭐ <span id="starCount">0</span></div>
+  </div>
+  <div class="pick-quote">像玩游戏一样背单词 · Pick a game</div>
+
+  <!-- 大推荐游戏：Word Hero Roguelike -->
+  <div class="hero-card" data-mode="hero">
+    <div class="hero-em">🗡️</div>
+    <div class="hero-text">
+      <div class="badge">🎮 主推玩法 · VibeCoding 风格</div>
+      <div class="h-cn">单词英雄 · 地下城</div>
+      <div class="h-en">WORD HERO DUNGEON</div>
+      <div class="h-sub">捡起中文武器 → 击中对应英文怪兽<br>打错会被怪兽狂暴追击哦！</div>
+    </div>
+    <button class="play-btn">▶ 开打</button>
+  </div>
+
+  <div class="sec-title">— 练习模式 · Practice —</div>
+  <div class="mode-grid">
+    <div class="mode m1" data-mode="match">
+      <div class="icon">🎴</div>
+      <div class="cn">翻牌配对</div>
+      <div class="en">CARD MATCH</div>
+    </div>
+    <div class="mode m2" data-mode="quiz">
+      <div class="icon">🎧</div>
+      <div class="cn">听音选词</div>
+      <div class="en">LISTEN &amp; PICK</div>
+    </div>
+    <div class="mode m3" data-mode="spell">
+      <div class="icon">✍️</div>
+      <div class="cn">拼写闪电</div>
+      <div class="en">SPELL FLASH</div>
+    </div>
+    <div class="mode m4" data-mode="shop">
+      <div class="icon">🛒</div>
+      <div class="cn">单词超市</div>
+      <div class="en">WORD SHOP</div>
+    </div>
+  </div>
+
+  <div class="home-footer">
+    <div class="row">🇨🇳 人教版小学英语</div>
+    <div class="row">🔊 真人发音</div>
+    <div class="row">❤️ 离线可玩</div>
+  </div>
+</section>
+
+<!-- ====== 难度选择（仅 Word Hero） ====== -->
+<section class="screen game-screen hidden" id="difficulty">
+  <div class="topbar">
+    <button class="btn ghost" id="diffBack">← 返回</button>
+    <div class="badge">🗡️ 单词英雄 · 选关</div>
+    <div style="width:60px"></div>
+  </div>
+  <div class="play-area">
+    <p class="prompt">选择你的难度 <span class="hint">不同难度会用不同的单词池</span></p>
+    <div class="mode-grid" style="flex:1">
+      <div class="mode m1" data-diff="easy">
+        <div class="icon">🐣</div>
+        <div class="cn">简单</div>
+        <div class="en">三年级词汇</div>
+      </div>
+      <div class="mode m3" data-diff="normal">
+        <div class="icon">🐯</div>
+        <div class="cn">普通</div>
+        <div class="en">四年级词汇</div>
+      </div>
+      <div class="mode m4" data-diff="hard">
+        <div class="icon">🐲</div>
+        <div class="cn">进阶</div>
+        <div class="en">五/六年级词汇</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== 通用游戏屏 ====== -->
+<section class="screen game-screen hidden" id="game">
+  <div class="topbar">
+    <button class="btn ghost" id="btnBack">← 返回</button>
+    <div class="badge" id="modeBadge">游戏</div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="score-pill">⭐ <span id="scoreVal">0</span></div>
+  </div>
+  <div class="play-area" id="playArea"></div>
+</section>
+
+<!-- ====== 弹窗 ====== -->
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <h2 id="modalTitle">🎉 棒棒哒！</h2>
+    <p id="modalMsg">继续加油哦～</p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalLeave">回主菜单</button>
+      <button class="btn teal" id="modalAgain">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ====================== 词库 ======================
+ * 人教版小学英语 · 按年级分层
+ * ================================================= */
+const BANK = {
+  easy: [   // 三年级
+    { w:'cat', cn:'猫', em:'🐱' }, { w:'dog', cn:'狗', em:'🐶' },
+    { w:'fish', cn:'鱼', em:'🐟' }, { w:'bird', cn:'鸟', em:'🐦' },
+    { w:'duck', cn:'鸭', em:'🐥' }, { w:'bear', cn:'熊', em:'🐻' },
+    { w:'red', cn:'红', em:'🟥' }, { w:'blue', cn:'蓝', em:'🟦' },
+    { w:'green', cn:'绿', em:'🟩' }, { w:'yellow', cn:'黄', em:'🟨' },
+    { w:'one', cn:'一', em:'1️⃣' }, { w:'two', cn:'二', em:'2️⃣' },
+    { w:'three', cn:'三', em:'3️⃣' }, { w:'four', cn:'四', em:'4️⃣' },
+    { w:'five', cn:'五', em:'5️⃣' },
+    { w:'mom', cn:'妈妈', em:'👩' }, { w:'dad', cn:'爸爸', em:'👨' },
+    { w:'baby', cn:'宝宝', em:'👶' },
+    { w:'apple', cn:'苹果', em:'🍎' }, { w:'banana', cn:'香蕉', em:'🍌' },
+    { w:'milk', cn:'牛奶', em:'🥛' }, { w:'water', cn:'水', em:'💧' },
+    { w:'bread', cn:'面包', em:'🍞' }, { w:'egg', cn:'蛋', em:'🥚' },
+    { w:'book', cn:'书', em:'📕' }, { w:'bag', cn:'书包', em:'🎒' },
+    { w:'pen', cn:'笔', em:'🖊️' }, { w:'pencil', cn:'铅笔', em:'✏️' },
+    { w:'head', cn:'头', em:'🙂' }, { w:'eye', cn:'眼睛', em:'👁️' },
+    { w:'ear', cn:'耳朵', em:'👂' }, { w:'nose', cn:'鼻子', em:'👃' },
+    { w:'mouth', cn:'嘴', em:'👄' }, { w:'hand', cn:'手', em:'✋' },
+    { w:'sun', cn:'太阳', em:'☀️' }, { w:'moon', cn:'月亮', em:'🌙' },
+    { w:'star', cn:'星星', em:'⭐' }, { w:'rain', cn:'雨', em:'🌧️' },
+    { w:'cloud', cn:'云', em:'☁️' },
+  ],
+  normal: [ // 四年级
+    { w:'tiger', cn:'老虎', em:'🐯' }, { w:'panda', cn:'熊猫', em:'🐼' },
+    { w:'elephant', cn:'大象', em:'🐘' }, { w:'monkey', cn:'猴子', em:'🐵' },
+    { w:'rabbit', cn:'兔子', em:'🐰' }, { w:'horse', cn:'马', em:'🐴' },
+    { w:'black', cn:'黑', em:'⬛' }, { w:'white', cn:'白', em:'⬜' },
+    { w:'orange', cn:'橙', em:'🟧' }, { w:'pink', cn:'粉', em:'💗' },
+    { w:'six', cn:'六', em:'6️⃣' }, { w:'seven', cn:'七', em:'7️⃣' },
+    { w:'eight', cn:'八', em:'8️⃣' }, { w:'nine', cn:'九', em:'9️⃣' },
+    { w:'ten', cn:'十', em:'🔟' },
+    { w:'sister', cn:'姐姐', em:'👧' }, { w:'brother', cn:'哥哥', em:'👦' },
+    { w:'friend', cn:'朋友', em:'🧑‍🤝‍🧑' }, { w:'family', cn:'家庭', em:'👨‍👩‍👧' },
+    { w:'juice', cn:'果汁', em:'🧃' }, { w:'cake', cn:'蛋糕', em:'🍰' },
+    { w:'ice cream', cn:'冰淇淋', em:'🍦' }, { w:'rice', cn:'米饭', em:'🍚' },
+    { w:'ruler', cn:'尺子', em:'📏' }, { w:'desk', cn:'桌子', em:'🪑' },
+    { w:'teacher', cn:'老师', em:'👩‍🏫' }, { w:'school', cn:'学校', em:'🏫' },
+    { w:'foot', cn:'脚', em:'🦶' }, { w:'face', cn:'脸', em:'😀' },
+    { w:'snow', cn:'雪', em:'❄️' }, { w:'wind', cn:'风', em:'💨' },
+    { w:'ball', cn:'球', em:'⚽' }, { w:'kite', cn:'风筝', em:'🪁' },
+    { w:'car', cn:'汽车', em:'🚗' },
+  ],
+  hard: [   // 五六年级
+    { w:'lion', cn:'狮子', em:'🦁' }, { w:'zebra', cn:'斑马', em:'🦓' },
+    { w:'fox', cn:'狐狸', em:'🦊' }, { w:'frog', cn:'青蛙', em:'🐸' },
+    { w:'sheep', cn:'羊', em:'🐑' }, { w:'cow', cn:'牛', em:'🐮' },
+    { w:'purple', cn:'紫', em:'🟪' }, { w:'brown', cn:'棕', em:'🟫' },
+    { w:'hot', cn:'热', em:'🥵' }, { w:'cold', cn:'冷', em:'🥶' },
+    { w:'grandma', cn:'奶奶', em:'👵' }, { w:'grandpa', cn:'爷爷', em:'👴' },
+    { w:'doctor', cn:'医生', em:'👩‍⚕️' }, { w:'nurse', cn:'护士', em:'👨‍⚕️' },
+    { w:'policeman', cn:'警察', em:'👮' }, { w:'cook', cn:'厨师', em:'👩‍🍳' },
+    { w:'bread', cn:'面包', em:'🍞' }, { w:'salad', cn:'沙拉', em:'🥗' },
+    { w:'noodles', cn:'面条', em:'🍜' }, { w:'soup', cn:'汤', em:'🥣' },
+    { w:'window', cn:'窗户', em:'🪟' }, { w:'door', cn:'门', em:'🚪' },
+    { w:'computer', cn:'电脑', em:'💻' }, { w:'phone', cn:'电话', em:'📱' },
+    { w:'spring', cn:'春天', em:'🌸' }, { w:'summer', cn:'夏天', em:'🌞' },
+    { w:'autumn', cn:'秋天', em:'🍂' }, { w:'winter', cn:'冬天', em:'❄️' },
+    { w:'rainbow', cn:'彩虹', em:'🌈' }, { w:'flower', cn:'花', em:'🌺' },
+    { w:'happy', cn:'开心', em:'😄' }, { w:'sad', cn:'难过', em:'😢' },
+  ],
+};
+
+const ALL_WORDS = [...BANK.easy, ...BANK.normal, ...BANK.hard];
+
+/* ====================== 工具 ====================== */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const rand = (n) => Math.floor(Math.random()*n);
+const shuffle = (a) => { const x=[...a]; for(let i=x.length-1;i>0;i--){ const j=rand(i+1); [x[i],x[j]]=[x[j],x[i]]; } return x; };
+const sample = (a, n) => shuffle(a).slice(0,n);
+
+const SPEAK = (txt, opts={}) => {
+  if(!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'en-US'; u.rate = opts.rate || .85; u.pitch = opts.pitch || 1.05;
+    speechSynthesis.speak(u);
+  }catch(e){}
+};
+
+/* ====================== 状态 ====================== */
+const state = { mode:null, difficulty:'easy', score:0, q:0, total:0, startTs:0, items:[], matched:0 };
+const LS_KEY = 'wordhero_stars_v1';
+const getStars = () => +localStorage.getItem(LS_KEY) || 0;
+const addStars = (n) => {
+  const v = getStars() + n;
+  localStorage.setItem(LS_KEY, v);
+  $('#starCount').textContent = v;
+};
+
+/* ====================== 路由 ====================== */
+function goHome(){
+  $('#game').classList.add('hidden');
+  $('#difficulty').classList.add('hidden');
+  $('#home').classList.remove('hidden');
+  $('#starCount').textContent = getStars();
+  state.mode = null;
+}
+function goDifficulty(){ $('#home').classList.add('hidden'); $('#difficulty').classList.remove('hidden'); $('#game').classList.add('hidden'); }
+function goGame(mode){
+  state.mode = mode;
+  state.score = 0;
+  state.q = 0;
+  state.startTs = Date.now();
+  $('#difficulty').classList.add('hidden');
+  $('#game').classList.remove('hidden');
+  const label = {hero:'单词英雄', match:'翻牌配对', quiz:'听音选词', spell:'拼写闪电', shop:'单词超市'}[mode];
+  $('#modeBadge').textContent = `🎮 ${label}`;
+  $('#scoreVal').textContent = 0;
+  startRound();
+}
+
+function setProgress(p){ $('#progressBar').style.width = Math.max(0, Math.min(100, p*100)) + '%'; }
+
+/* ====================== 弹窗 ====================== */
+function showModal(title, msg, onAgain){
+  $('#modalTitle').textContent = title;
+  $('#modalMsg').textContent = msg;
+  $('#modal').classList.remove('hidden');
+  $('#modalAgain').onclick = () => { $('#modal').classList.add('hidden'); if(onAgain) onAgain(); else startRound(); };
+}
+$('#modalLeave').addEventListener('click', ()=>{ $('#modal').classList.add('hidden'); goHome(); });
+
+/* ============================================================
+ *  Word Hero Roguelike  （主推玩法）
+ *  - 玩家在屏幕底部，可点击/键盘移动
+ *  - 场上不断刷出"英文怪兽"（紫色块 + 英文 + emoji）
+ *  - 底部有 4-6 张"中文弹药卡"
+ *  - 点中弹药卡 → 该卡亮起（armed）
+ *  - 再次点击场上对应英文怪兽 → 弹药从玩家位置发射过去
+ *  - 命中正确（弹药对应怪兽） → 怪兽爆炸 + 加分
+ *  - 命中错误 → 弹药破碎，怪兽狂暴 2 秒朝你冲
+ *  - 怪兽撞到玩家 → 扣血
+ *  - 场上同时存在 3-5 个怪兽，全部打完 → 下一关（词库下一批）
+ *  - 关卡间穿插难/简单词汇、buff 等
+ * =========================================================== */
+function startHero(){
+  const words = BANK[state.difficulty];
+  state.words = words;
+  state.hp = 100;
+  state.combo = 0;
+  state.total = 0;
+  state.killed = 0;
+  state.killTarget = 8;  // 每关打死 8 只通关
+  state.level = 1;
+
+  const arena = $('#playArea');
+  arena.innerHTML = `
+    <div class="hero-arena" id="arena">
+      <div class="hero-hud">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0">
+          <span style="flex-shrink:0">❤️</span>
+          <div class="hp-bar"><div class="hp-fill" id="hpFill" style="width:100%"></div><div class="hp-text" id="hpText">100 / 100</div></div>
+        </div>
+        <div class="combo-pill">⚡ 连击 <span id="comboVal">0</span></div>
+        <div style="white-space:nowrap">🏆 关 <span id="lvVal">1</span></div>
+      </div>
+      <div class="ammo-tray" id="ammoTray"></div>
+    </div>
+  `;
+
+  // 玩家
+  const player = document.createElement('div');
+  player.className = 'player';
+  player.id = 'player';
+  player.textContent = '🧒';
+  $('#arena').appendChild(player);
+
+  spawnMonsters();
+  spawnAmmo();
+  bindPlayerControls();
+  updateHUD();
+}
+
+let playerPos = { x: 50, y: 75 }; // 百分比
+const playerSpeed = 6; // % per keypress
+
+function bindPlayerControls(){
+  const arena = $('#arena');
+  arena.addEventListener('click', (e)=>{
+    if(e.target.classList.contains('monster') || e.target.closest('.monster')) return;
+    if(e.target.classList.contains('ammo') || e.target.closest('.ammo')) return;
+    const r = arena.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    movePlayer(x, y);
+  });
+  window.addEventListener('keydown', (e)=>{
+    let dx=0, dy=0;
+    if(e.key==='ArrowLeft' || e.key==='a') dx=-playerSpeed;
+    if(e.key==='ArrowRight' || e.key==='d') dx=playerSpeed;
+    if(e.key==='ArrowUp' || e.key==='w') dy=-playerSpeed;
+    if(e.key==='ArrowDown' || e.key==='s') dy=playerSpeed;
+    if(dx||dy){
+      e.preventDefault();
+      movePlayer(playerPos.x+dx, playerPos.y+dy);
+    }
+  });
+}
+
+function movePlayer(x, y){
+  playerPos.x = Math.max(8, Math.min(92, x));
+  playerPos.y = Math.max(20, Math.min(82, y));
+  const p = $('#player');
+  if(p){ p.style.left = playerPos.x+'%'; p.style.top = playerPos.y+'%'; }
+}
+
+function spawnMonsters(){
+  const arena = $('#arena');
+  // 清掉旧怪兽
+  $$('.monster').forEach(m=> m.remove());
+
+  const alive = state.killTarget - state.killed;
+  const n = Math.min(5, Math.max(2, Math.ceil(alive/2)));
+  const recent = state.words;
+  const taken = [];
+  const usedWords = new Set();
+  for(let i=0;i<n;i++){
+    let w;
+    let tries = 0;
+    do { w = recent[rand(recent.length)]; tries++; } while(usedWords.has(w.w) && tries<8);
+    usedWords.add(w.w);
+    const pos = spawnMonster(w, taken);
+    taken.push(pos);
+  }
+  // 全部怪兽打完 → 下一关
+  if(state.killed >= state.killTarget){
+    nextLevel();
+  }
+}
+
+function spawnMonster(w, taken){
+  const arena = $('#arena');
+  const m = document.createElement('div');
+  m.className = 'monster';
+  m.innerHTML = `<div class="m-em">${w.em}</div><div class="m-en">${w.w}</div>`;
+  m.dataset.w = w.w;
+  // 网格化随机位置，避免重叠 & 避开顶部 HUD / 底部弹药
+  const cols = 4, rows = 3;
+  const padX = 12, padY = 22;
+  const w_pct = (100 - padX*2) / cols;
+  const h_pct = 50 / rows;
+  const cells = [];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const cx = padX + c*w_pct + w_pct/2;
+    const cy = padY + r*h_pct + h_pct/2;
+    if(!taken.some(t => Math.abs(t.cx-cx)<8 && Math.abs(t.cy-cy)<8)){
+      cells.push({cx, cy});
+    }
+  }
+  const cell = cells.length ? cells[rand(cells.length)] : {cx:50, cy:40};
+  m.style.left = (cell.cx - 6) +'%';
+  m.style.top = (cell.cy - 8) +'%';
+  m.dataset.x = cell.cx - 6;
+  m.dataset.y = cell.cy - 8;
+  m.dataset.hp = 1;
+  arena.appendChild(m);
+  m.addEventListener('click', ()=> fireAt(m));
+  return { cx: cell.cx, cy: cell.cy };
+}
+
+function spawnAmmo(){
+  const tray = $('#ammoTray');
+  tray.innerHTML = '';
+  // 选 4-5 个未使用的中文弹药（场上怪兽的对应中文 + 干扰项）
+  const present = $$('.monster').map(m=> m.dataset.w);
+  const ammoSet = [];
+  present.forEach(w=>{
+    const obj = state.words.find(x=>x.w===w);
+    if(obj) ammoSet.push(obj);
+  });
+  while(ammoSet.length<5) ammoSet.push(state.words[rand(state.words.length)]);
+  shuffle(ammoSet).slice(0,5).forEach(o=>{
+    const a = document.createElement('div');
+    a.className = 'ammo';
+    a.dataset.w = o.w;
+    a.innerHTML = `<div class="a-em">${o.em}</div><div class="a-cn">${o.cn}</div>`;
+    a.addEventListener('click', ()=> armAmmo(a));
+    tray.appendChild(a);
+  });
+}
+
+let armedAmmo = null;
+function armAmmo(el){
+  if(armedAmmo === el){ armedAmmo.classList.remove('armed'); armedAmmo = null; return; }
+  $$('.ammo.armed').forEach(x=> x.classList.remove('armed'));
+  armedAmmo = el;
+  el.classList.add('armed');
+}
+
+function fireAt(monster){
+  if(!armedAmmo){
+    // 提示先装弹药
+    flash(monster, '⚠️');
+    return;
+  }
+  const word = monster.dataset.w;
+  if(armedAmmo.dataset.w === word){
+    // 命中正确
+    flyBullet(monster, true);
+  }else{
+    // 命中错误 → 弹药破碎、怪兽狂暴
+    flyBullet(monster, false);
+  }
+}
+
+function flyBullet(target, correct){
+  const arena = $('#arena');
+  const bullet = document.createElement('div');
+  bullet.className = 'bullet' + (correct?'':' broken');
+  bullet.textContent = correct ? '💥' : '💔';
+  bullet.style.left = playerPos.x+'%';
+  bullet.style.top = playerPos.y+'%';
+  arena.appendChild(bullet);
+
+  // 1 帧后定位到目标
+  requestAnimationFrame(()=>{
+    bullet.style.left = target.style.left;
+    bullet.style.top = target.style.top;
+  });
+
+  // 弹药消耗
+  if(armedAmmo){
+    armedAmmo.remove();
+    armedAmmo = null;
+  }
+
+  setTimeout(()=>{
+    bullet.remove();
+    if(correct){
+      // 怪兽爆炸
+      target.classList.add('dying');
+      setTimeout(()=> target.remove(), 380);
+      state.killed++;
+      state.combo++;
+      const bonus = 10 + state.combo;
+      state.score += bonus;
+      $('#scoreVal').textContent = state.score;
+      floatText(target, `+${bonus}`, 'good');
+      spawnAmmo();
+      updateHUD();
+      // 检查是否本关完成
+      if($$('.monster').length === 1){  // 即将被移除的那个
+        setTimeout(spawnMonsters, 500);
+      }
+    }else{
+      // 怪兽狂暴 2s
+      target.classList.add('angry');
+      const startX = +target.dataset.x;
+      const startY = +target.dataset.y;
+      let t = 0;
+      const id = setInterval(()=>{
+        t += 50;
+        const px = +target.style.left.slice(0,-1);
+        const py = +target.style.top.slice(0,-1);
+        target.style.left = (px + (playerPos.x - px)*0.18) + '%';
+        target.style.top  = (py + (playerPos.y - py)*0.18) + '%';
+        // 撞到玩家
+        const dx = +target.style.left.slice(0,-1) - playerPos.x;
+        const dy = +target.style.top.slice(0,-1) - playerPos.y;
+        if(Math.hypot(dx*4, dy*4) < 12){
+          clearInterval(id);
+          monsterHit();
+          target.classList.remove('angry');
+          target.style.left = (startX + rand(10)-5)+'%';
+          target.style.top = (startY + rand(10)-5)+'%';
+        }
+        if(t > 2000){
+          clearInterval(id);
+          target.classList.remove('angry');
+          target.style.left = startX+'%';
+          target.style.top = startY+'%';
+        }
+      }, 50);
+      state.combo = 0;
+      floatText(target, '错配!', 'bad');
+      spawnAmmo();
+      updateHUD();
+    }
+  }, 360);
+}
+
+function monsterHit(){
+  state.hp = Math.max(0, state.hp - 20);
+  $('#arena').classList.add('hurt');
+  setTimeout(()=> $('#arena').classList.remove('hurt'), 250);
+  updateHUD();
+  if(state.hp <= 0){
+    // 失败
+    finishHero(false);
+  }
+}
+
+function flash(el, txt){
+  floatText(el, txt, 'bad');
+}
+
+function floatText(target, txt, kind){
+  const arena = $('#arena');
+  const f = document.createElement('div');
+  f.className = 'floater ' + kind;
+  f.textContent = txt;
+  f.style.left = target.style.left;
+  f.style.top = target.style.top;
+  arena.appendChild(f);
+  setTimeout(()=> f.remove(), 1000);
+}
+
+function updateHUD(){
+  $('#hpFill').style.width = state.hp + '%';
+  $('#hpText').textContent = state.hp + ' / 100';
+  $('#comboVal').textContent = state.combo;
+  $('#lvVal').textContent = state.level;
+}
+
+function nextLevel(){
+  state.level++;
+  state.killed = 0;
+  state.combo = 0;
+  state.killTarget = Math.min(16, state.killTarget + 2);
+  // 横幅
+  const arena = $('#arena');
+  const banner = document.createElement('div');
+  banner.className = 'banner';
+  banner.innerHTML = `🎉 第 ${state.level} 关<div class="sub">词库难度提升 · 准备好了吗</div>`;
+  arena.appendChild(banner);
+  setTimeout(()=> banner.remove(), 1400);
+  // 补血
+  state.hp = Math.min(100, state.hp + 25);
+  setTimeout(()=> spawnMonsters(), 1500);
+}
+
+function finishHero(win){
+  const dur = Math.round((Date.now()-state.startTs)/1000);
+  const stars = win ? Math.min(5, Math.max(1, Math.round(state.score/40))) : 0;
+  if(win) addStars(stars);
+  showModal(
+    win? '🏆 通关！':'💔 战败了…',
+    `击杀 ${state.killed} 只怪兽 · ${state.score} 分 · ${dur}s\n${win?`获得 ⭐ ${stars} 颗星`:'再接再厉，下次更稳！'}`,
+    ()=> startHero()
+  );
+}
+
+/* ============================================================
+ *  翻牌配对
+ * =========================================================== */
+function startMatch(){
+  const items = sample(ALL_WORDS.filter(w=>!/\s/.test(w.w)), 6);
+  const cards = [];
+  items.forEach(it=>{
+    cards.push({ key:it.w, type:'en', w:it.w, cn:it.cn, em:it.em, _id:it.w+'-e' });
+    cards.push({ key:it.w, type:'cn', w:it.w, cn:it.cn, em:it.em, _id:it.w+'-c' });
+  });
+  state.items = shuffle(cards);
+  state.total = 12; state.matched = 0; state.q = 0;
+  setProgress(0);
+
+  const host = $('#playArea');
+  host.innerHTML = `<p class="prompt">翻牌配对 · Card Match <span class="hint">把英文单词和对应中文配成一组</span></p>`;
+  const grid = document.createElement('div');
+  grid.className = 'match-grid';
+  state.items.forEach(c=>{
+    const t = document.createElement('div');
+    t.className='tile';
+    t.dataset.key = c.key;
+    t.dataset.type = c.type;
+    t.innerHTML = `<div class="face front">❓</div><div class="face back">${c.type==='en' ? `<div><div style="font-size:30px">${c.em}</div><div style="margin-top:2px">${c.w}</div></div>` : `<div><div style="font-size:30px">${c.em}</div><div style="margin-top:2px">${c.cn}</div></div>`}</div>`;
+    grid.appendChild(t);
+  });
+  host.appendChild(grid);
+
+  let opened = [];
+  grid.addEventListener('click', e=>{
+    const tile = e.target.closest('.tile');
+    if(!tile || tile.classList.contains('flipped') || tile.classList.contains('matched')) return;
+    tile.classList.add('flipped');
+    if(opened.length<2 && tile.dataset.type==='en') SPEAK(tile.dataset.key);
+    opened.push(tile);
+    if(opened.length===2){
+      const [a,b] = opened;
+      if(a.dataset.key === b.dataset.key && a.dataset.type !== b.dataset.type){
+        setTimeout(()=>{
+          a.classList.add('matched'); b.classList.add('matched');
+          state.matched++;
+          state.score += 10;
+          $('#scoreVal').textContent = state.score;
+          setProgress(state.matched/6);
+          if(state.matched===6){
+            finishRound(true);
+          }
+        }, 350);
+      }else{
+        setTimeout(()=>{
+          a.classList.add('wrong'); b.classList.add('wrong');
+          setTimeout(()=>{ a.classList.remove('flipped','wrong'); b.classList.remove('flipped','wrong'); }, 500);
+        }, 700);
+      }
+      opened = [];
+    }
+  });
+}
+
+/* ============================================================
+ *  听音选词
+ * =========================================================== */
+function startQuiz(){
+  const items = sample(ALL_WORDS.filter(w=>w.em && !/\d/.test(w.em) && !/\s/.test(w.w)), 8);
+  state.items = items; state.total = items.length; state.q = 0;
+  setProgress(0);
+  nextQuiz();
+}
+
+function nextQuiz(){
+  const host = $('#playArea');
+  const w = state.items[state.q];
+  const distractors = sample(ALL_WORDS.filter(x=>x.w!==w.w), 3);
+  const opts = shuffle([w, ...distractors]);
+
+  host.innerHTML = `
+    <div class="quiz-prompt">
+      <p class="prompt">🎧 听一听，选出正确的单词 <span class="hint">第 ${state.q+1} / ${state.total} 题</span></p>
+      <button class="speaker" id="bigSpeak">🔊</button>
+      <div class="options" id="options"></div>
+    </div>
+  `;
+  $('#options').innerHTML = '';
+  opts.forEach(o=>{
+    const b = document.createElement('div');
+    b.className='opt';
+    b.dataset.w = o.w;
+    b.innerHTML = `<div style="font-size:48px">${o.em}</div><div style="margin-top:4px;font-size:14px;color:var(--ink-soft)">${o.cn}</div>`;
+    $('#options').appendChild(b);
+  });
+
+  setTimeout(()=> SPEAK(w.w, {rate:.75}), 250);
+  $('#bigSpeak').addEventListener('click', ()=> SPEAK(w.w, {rate:.75}));
+
+  $('#options').addEventListener('click', e=>{
+    const b = e.target.closest('.opt');
+    if(!b || b.classList.contains('right') || b.classList.contains('wrong')) return;
+    if(b.dataset.w === w.w){
+      b.classList.add('right');
+      state.score += 10;
+      $('#scoreVal').textContent = state.score;
+      setProgress((state.q+1)/state.total);
+      SPEAK('Great!');
+      setTimeout(()=>{
+        state.q++;
+        if(state.q>=state.total) finishRound(true);
+        else nextQuiz();
+      }, 900);
+    }else{
+      b.classList.add('wrong');
+      state.score = Math.max(0, state.score-3);
+      $('#scoreVal').textContent = state.score;
+      setTimeout(()=>{
+        b.classList.remove('wrong');
+        SPEAK(w.w, {rate:.7});
+      }, 700);
+    }
+  }, {once:true});
+}
+
+/* ============================================================
+ *  拼写
+ * =========================================================== */
+function startSpell(){
+  const items = sample(ALL_WORDS.filter(w=>w.w.length<=7 && !/\s/.test(w.w)), 8);
+  state.items = items; state.total = items.length; state.q = 0;
+  setProgress(0);
+  nextSpell();
+}
+
+function nextSpell(){
+  const host = $('#playArea');
+  const w = state.items[state.q];
+  const letters = w.w.split('');
+  const fillers = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  let pool = [...letters];
+  while(pool.length < 12) pool.push(fillers[rand(fillers.length)]);
+  pool = shuffle(pool);
+
+  host.innerHTML = `
+    <p class="prompt">✍️ 看图拼单词 <span class="hint">第 ${state.q+1} / ${state.total} 题 · 不会就按 🔊</span></p>
+    <div class="bigcard">
+      <div class="em">${w.em}</div>
+      <div>
+        <div class="cn">${w.cn}</div>
+        <div style="margin-top:6px"><button class="btn ghost" id="hintSpeak" style="padding:4px 10px;font-size:12px">🔊 听一听</button></div>
+      </div>
+    </div>
+    <div class="spell-area">
+      <div class="slots" id="slots">${w.w.split('').map(()=>`<div class="slot"></div>`).join('')}</div>
+      <div class="kb" id="kb"></div>
+    </div>
+  `;
+  pool.forEach(c=>{
+    const k = document.createElement('div');
+    k.className = 'key';
+    k.textContent = c.toUpperCase();
+    k.dataset.c = c;
+    $('#kb').appendChild(k);
+  });
+  const back = document.createElement('div');
+  back.className='key wide'; back.textContent='⌫'; back.dataset.act='back';
+  $('#kb').appendChild(back);
+  const enter = document.createElement('div');
+  enter.className='key wide'; enter.textContent='✓';
+  enter.style.background = 'linear-gradient(135deg,#b9fbc0,#5dd39e)';
+  enter.dataset.act='enter';
+  $('#kb').appendChild(enter);
+
+  $('#hintSpeak').addEventListener('click', ()=> SPEAK(w.w, {rate:.7}));
+
+  let filled = 0;
+  const target = w.w;
+  $$('#kb .key').forEach(k=>{
+    k.addEventListener('click', ()=>{
+      const c = k.dataset.c;
+      const act = k.dataset.act;
+      const slots = $$('#slots .slot');
+      if(act==='back'){
+        if(filled===0) return;
+        filled--;
+        slots[filled].textContent='';
+        slots[filled].classList.remove('filled');
+        return;
+      }
+      if(act==='enter'){
+        const got = slots.map(s=> s.textContent).join('');
+        if(got === target){
+          slots.forEach(s=>{ s.style.color='#5dd39e'; });
+          state.score += 15;
+          $('#scoreVal').textContent = state.score;
+          SPEAK('Great!');
+          setTimeout(()=>{
+            state.q++;
+            if(state.q>=state.total) finishRound(true);
+            else nextSpell();
+          }, 900);
+        }else{
+          slots.forEach(s=>{ s.style.color='#ff7c7c'; });
+          setTimeout(()=>{
+            slots.forEach(s=>{ s.textContent=''; s.classList.remove('filled'); s.style.color=''; });
+            filled = 0;
+            SPEAK(target, {rate:.65});
+          }, 600);
+        }
+        return;
+      }
+      if(filled >= slots.length) return;
+      slots[filled].textContent = c.toUpperCase();
+      slots[filled].classList.add('filled');
+      filled++;
+    });
+  });
+}
+
+/* ============================================================
+ *  单词超市
+ * =========================================================== */
+function startShop(){
+  const items = sample(ALL_WORDS.filter(w=>w.em && !/\d/.test(w.em) && !/\s/.test(w.w)), 8);
+  state.items = items; state.total = items.length; state.q = 0;
+  setProgress(0);
+  nextShop();
+}
+
+function nextShop(){
+  const host = $('#playArea');
+  const w = state.items[state.q];
+  const distractors = sample(ALL_WORDS.filter(x=>x.w!==w.w), 5);
+  const shelf = shuffle([w, ...distractors]);
+
+  const phrases = [
+    `Excuse me, can I have a <b>_____</b>?`,
+    `I want a <b>_____</b>, please!`,
+    `Mom, I want a <b>_____</b> for lunch.`,
+    `Let's buy a <b>_____</b> at the shop.`,
+    `I need a <b>_____</b> for my birthday.`
+  ];
+  const phrase = phrases[rand(phrases.length)];
+
+  host.innerHTML = `
+    <p class="prompt">🛒 单词超市 · Word Shop <span class="hint">第 ${state.q+1} / ${state.total} 题</span></p>
+    <div class="bigcard" style="background:#fff7c2">
+      <div class="em">🧒</div>
+      <div style="text-align:left">
+        <div class="cn" style="font-size:16px">小顾客说：</div>
+        <div class="cn" style="color:#a85800">${phrase}</div>
+      </div>
+    </div>
+    <div class="shelf" id="shelf"></div>
+  `;
+  const sh = $('#shelf');
+  shelf.forEach(o=>{
+    const b = document.createElement('div');
+    b.className='opt';
+    b.style.padding='10px';
+    b.dataset.w = o.w;
+    b.innerHTML = `<div style="font-size:42px">${o.em}</div><div style="margin-top:2px;font-size:13px;color:var(--ink-soft)">${o.cn}</div>`;
+    sh.appendChild(b);
+  });
+
+  setTimeout(()=>{
+    const say = phrase.replace(/<[^>]+>/g, '').replace('_____', w.w);
+    SPEAK(say, {rate:.75});
+  }, 250);
+
+  sh.addEventListener('click', e=>{
+    const b = e.target.closest('.opt');
+    if(!b || b.classList.contains('right') || b.classList.contains('wrong')) return;
+    if(b.dataset.w === w.w){
+      b.classList.add('right');
+      state.score += 12;
+      $('#scoreVal').textContent = state.score;
+      setProgress((state.q+1)/state.total);
+      SPEAK('Thank you!');
+      setTimeout(()=>{
+        state.q++;
+        if(state.q>=state.total) finishRound(true);
+        else nextShop();
+      }, 900);
+    }else{
+      b.classList.add('wrong');
+      setTimeout(()=> b.classList.remove('wrong'), 700);
+    }
+  }, {once:true});
+}
+
+/* ============================================================
+ *  回合分发 / 结束
+ * =========================================================== */
+function startRound(){
+  if(state.mode==='hero') return startHero();
+  if(state.mode==='match') return startMatch();
+  if(state.mode==='quiz') return startQuiz();
+  if(state.mode==='spell') return startSpell();
+  if(state.mode==='shop') return startShop();
+}
+
+function finishRound(ok){
+  const dur = Math.round((Date.now()-state.startTs)/1000);
+  const stars = ok ? Math.min(5, Math.max(1, Math.round(state.score/20))) : 0;
+  if(ok) addStars(stars);
+  showModal(
+    ok? '🎉 闯关成功！':'⏰ 时间到',
+    `本局 ${state.score} 分 · 用时 ${dur}s · 获得 ⭐ ${stars} 颗星\n继续保持，下次挑战更多星！`,
+    ()=> startRound()
+  );
+}
+
+/* ============================================================
+ *  启动
+ * =========================================================== */
+function bind(){
+  $$('.hero-card').forEach(el=> el.addEventListener('click', ()=> goDifficulty()));
+  $$('.mode').forEach(el=> el.addEventListener('click', ()=>{
+    if(el.dataset.diff){
+      state.difficulty = el.dataset.diff;
+      goGame('hero');
+      return;
+    }
+    goGame(el.dataset.mode);
+  }));
+  $('#btnBack').addEventListener('click', ()=>{
+    if(state.mode==='hero'){ goDifficulty(); }
+    else goHome();
+  });
+  $('#diffBack').addEventListener('click', goHome);
+  $('#starCount').textContent = getStars();
+}
+bind();
+
+})();
+</script>
+</body>
+</html>

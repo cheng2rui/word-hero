@@ -1,0 +1,18 @@
+# 抖音原视频（20MB，不进 git 避免 repo 膨胀）
+vibe-coding-原视频.mp4
+
+# 原版源码（参考用，版权留给原作者 Cross-yanzheng）
+vocab-roguelike-src/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# 测试 / 临时
+.openclaw/tmp/
